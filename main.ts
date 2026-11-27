@@ -17,6 +17,19 @@ const scriptDir = fileURLToPath(new URL(".", import.meta.url));
 const srcPath = join(scriptDir, SRC_NAME);
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
+// PNG signature (magic bytes): a valid PNG always starts with these 8 bytes.
+// Reject a corrupt or misnamed source file before copying anything.
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+const srcHeader = readFileSync(srcPath).subarray(0, PNG_SIGNATURE.length);
+if (!srcHeader.equals(PNG_SIGNATURE)) {
+  throw new Error(
+    `invalid PNG signature in ${SRC_NAME}: expected ` +
+      `${PNG_SIGNATURE.toString("hex")}, got ${srcHeader.toString("hex")}`,
+  );
+}
+
 mkdirSync(outDir, { recursive: true });
 
 const destPath = join(outDir, SRC_NAME);

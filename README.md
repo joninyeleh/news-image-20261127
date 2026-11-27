@@ -41,6 +41,20 @@ stories of Friday 27 November 2026:
 MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
+## Verification
+
+Determinism was checked by running the program twice into separate
+output directories and comparing the results:
+
+- Both runs exit 0 and print `copied entry.png (474783 bytes)`.
+- The two outputs are byte-identical (`cmp` reports no difference).
+- sha256 of the output matches the source poster:
+  `11c988335d2e9cd40a4500a6066dfbd0a4112c0e9eb7ead8a7b857e31d48b214`.
+- The poster is 1024×1024 PNG, 474,783 bytes — under the 1 MiB limit.
+- `main.ts` also verifies the PNG signature (magic bytes
+  `89 50 4E 47 0D 0A 1A 0A`) before copying, so a corrupt source file
+  fails loudly instead of producing a wrong entry.
+
 ## License
 
 MIT — see `LICENSE`.
